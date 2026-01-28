@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PsychHub | Archivio Riviste Scientifiche</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #f4f7f6;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light);
+            margin: 0;
+            padding: 20px;
+            color: var(--primary);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 { margin-bottom: 10px; }
+        p { color: #666; }
+
+        /* Search Section */
+        .search-container {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+        }
+
+        #searchInput {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        /* Grid System */
+        .journal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .journal-card {
+            background: var(--white);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+            display: flex;
+            flex-direction: column;
+            border-left: 5px solid var(--secondary);
+        }
+
+        .journal-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+
+        .journal-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            min-height: 50px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .badge-scope { background: #e1f5fe; color: #0288d1; }
+        .badge-access { background: #e8f5e9; color: #2e7d32; }
+        .badge-if { background: #fff3e0; color: #ef6c00; }
+
+        .info-row {
+            margin: 5px 0;
+            font-size: 0.95rem;
+        }
+
+        .btn-visit {
+            margin-top: auto;
+            background: var(--secondary);
+            color: white;
+            text-decoration: none;
+            padding: 10px;
+            text-align: center;
+            border-radius: 4px;
+            transition: background 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-visit:hover {
+            background: #2980b9;
+        }
+
+        .no-results {
+            text-align: center;
+            grid-column: 1 / -1;
+            padding: 40px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Psychology Journal Hub</h1>
+        <p>Esplora le testate scientifiche più influenti a livello internazionale</p>
+    </header>
+
+    <div class="search-container">
+        <input type="text" id="searchInput" placeholder="Cerca per nome o ambito (es. Clinica, Bulletin...)" onkeyup="filterJournals()">
+    </div>
+
+    <div class="journal-grid" id="journalGrid">
+        </div>
+
+    <div id="noResults" class="no-results">
+        Nessuna rivista trovata con questi criteri.
+    </div>
+</div>
+
+<script>
+    const journals = [
+        { name: "Annual Review of Psychology", scope: "Generale / Sintesi", if: "29.4", access: "Abbonamento (Hybrid)", url: "https://www.annualreviews.org/journal/psych" },
+        { name: "Psychological Bulletin", scope: "Generale / Review", if: "19.8", access: "Abbonamento", url: "https://www.apa.org/pubs/journals/bul" },
+        { name: "Psychotherapy and Psychosomatics", scope: "Psicologia Clinica", if: "17.4", access: "Abbonamento (Hybrid)", url: "https://www.karger.com/pps" },
+        { name: "Annual Review of Clinical Psychology", scope: "Psicologia Clinica", if: "16.5", access: "Abbonamento (Hybrid)", url: "https://www.annualreviews.org/journal/clinpsy" },
+        { name: "AMPPS", scope: "Metodologia", if: "13.4", access: "Open Access", url: "https://www.psychologicalscience.org/publications/ampps" },
+        { name: "Computers in Human Behavior", scope: "Psicologia Digitale", if: "8.9", access: "Abbonamento (Hybrid)", url: "https://www.sciencedirect.com/journal/computers-in-human-behavior" },
+        { name: "Perspectives on Psychological Science", scope: "Generale / Teoria", if: "8.4", access: "Abbonamento (Hybrid)", url: "https://www.psychologicalscience.org/publications/perspectives" },
+        { name: "Psychological Methods", scope: "Metodologia / Statistica", if: "7.8", access: "Abbonamento", url: "https://www.apa.org/pubs/journals/met" },
+        { name: "American Psychologist", scope: "Generale (APA)", if: "7.2", access: "Abbonamento", url: "https://www.apa.org/pubs/journals/amp" },
+        { name: "Journal of Child Psychology & Psychiatry", scope: "Psicologia dello Sviluppo", if: "7.0", access: "Abbonamento (Hybrid)", url: "https://acamh.onlinelibrary.wiley.com/journal/14697610" },
+        { name: "Clinical Psychology Review", scope: "Psicologia Clinica", if: "6.8", access: "Abbonamento (Hybrid)", url: "https://www.sciencedirect.com/journal/clinical-psychology-review" },
+        { name: "Psychological Review", scope: "Psicologia Teorica", if: "5.8", access: "Abbonamento", url: "https://www.apa.org/pubs/journals/rev" },
+        { name: "Psychological Medicine", scope: "Clinica / Psichiatria", if: "5.5", access: "Abbonamento (Hybrid)", url: "https://www.cambridge.org/core/journals/psychological-medicine" },
+        { name: "Psychological Science", scope: "Psicologia Sperimentale", if: "5.1", access: "Abbonamento (Hybrid)", url: "https://www.psychologicalscience.org/publications/psychological_science" },
+        { name: "Frontiers in Psychology", scope: "Multidisciplinare", if: "2.9", access: "Open Access", url: "https://www.frontiersin.org/journals/psychology" }
+    ];
+
+    function displayJournals(data) {
+        const grid = document.getElementById('journalGrid');
+        const noResults = document.getElementById('noResults');
+        grid.innerHTML = '';
+
+        if (data.length === 0) {
+            noResults.style.display = 'block';
+            return;
+        }
+
+        noResults.style.display = 'none';
+        data.forEach(j => {
+            const card = document.createElement('div');
+            card.className = 'journal-card';
+            card.innerHTML = `
+                <div class="journal-name">${j.name}</div>
+                <div class="info-row"><span class="badge badge-scope">${j.scope}</span></div>
+                <div class="info-row"><span class="badge badge-if">IF: ${j.if}</span></div>
+                <div class="info-row"><span class="badge badge-access">${j.access}</span></div>
+                <a href="${j.url}" target="_blank" class="btn-visit">Visita Sito</a>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    function filterJournals() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const filtered = journals.filter(j => 
+            j.name.toLowerCase().includes(searchTerm) || 
+            j.scope.toLowerCase().includes(searchTerm)
+        );
+        displayJournals(filtered);
+    }
+
+    // Inizializzazione
+    displayJournals(journals);
+</script>
+
+</body>
+</html>
+
